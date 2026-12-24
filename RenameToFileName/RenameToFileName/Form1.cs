@@ -61,17 +61,27 @@ namespace RenameToFileName
 
         private void previewBtn_Click(object sender, EventArgs e)
         {
-            string target = txtSerch.Text;
-            string replacement = txtReplace.Text;
+            RenameToFileName.INotifier notifier = new ConsoleNotifier();
+            string target = notifier.Send(txtSerch.Text);
+            string replacement = notifier.Send(txtReplace.Text);
 
             if (string.IsNullOrEmpty(target)) return;
 
             foreach (ListViewItem item in renameFileList.Items)
             {
                 string beforeName = item.Text;
-                string afterName = beforeName.Contains(target)
+                if (!beforeName.Contains(target))
+                {
+                    MessageBox.Show("検索する文字列がファイル名に存在しません。");
+                    return;
+                }
+                else
+                {
+                    string afterName = beforeName.Contains(target)
                     ? beforeName.Replace(target, replacement) : beforeName;
-                item.SubItems[1].Text = afterName;
+                    string result = notifier.Send(afterName);
+                    item.SubItems[1].Text = result;
+                }
             }
         }
 
